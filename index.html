@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICT | RSU</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f4f4;
+            --panel-bg: #ffffff;
+            --primary-color: #611232;
+            --secondary-color: #A57F2C;
+            --accent-green: #2E7D32;
+            --accent-red: #C62828;
+            --accent-blue: #1565C0;
+            --text-dark: #222222;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-dark);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            min-height: 100vh;
+            background: white;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================== */
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-right: 1px solid #ddd;
+            overflow-y: auto;
+        }
+
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0 22px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .sidebar-logo {
+            width: 100%;
+            max-width: 210px;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 12px auto;
+        }
+
+        .section-title {
+            margin-top: 18px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #eee;
+            color: var(--primary-color);
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .row-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(97, 18, 50, 0.1);
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================== */
+
+        .main-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-x: hidden;
+        }
+
+        /* =========================
+           TOPBAR
+        ========================== */
+
+        .topbar {
+            background: linear-gradient(135deg, #611232 0%, #7A1E3A 100%);
+            border-radius: 18px;
+            padding: 24px 28px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            color: white;
+            overflow: hidden;
+        }
+
+        .topbar-content {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .header-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .subsecretaria-main {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+        }
+
+        .direccion-main {
+            font-size: 15px;
+            margin-top: 8px;
+            opacity: 0.92;
+            font-weight: 500;
+        }
+
+        .platform-main {
+            margin-top: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #FFD54F;
+            letter-spacing: 0.2px;
+        }
+
+        .municipio-box {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 12px 16px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 720px;
+            font-size: 13px;
+        }
+
+        .municipio-box b {
+            color: #FFE082;
+        }
+
+        /* =========================
+           KPI CARDS
+        ========================== */
+
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+            border-left: 6px solid var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 130px;
+            transition: all 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .green { border-left-color: var(--accent-green); }
+        .red { border-left-color: var(--accent-red); }
+        .blue { border-left-color: var(--accent-blue); }
+        .gold { border-left-color: var(--secondary-color); }
+
+        .kpi-value {
+            margin-top: 10px;
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* =========================
+           DASHBOARD GRID
+        ========================== */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1.4fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        /* =========================
+           CHART
+        ========================== */
+
+        .chart-container {
+            position: relative;
+            height: 450px;
+            width: 100%;
+        }
+
+        /* =========================
+           TABLE CORRECTIONS
+        ========================== */
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 450px;
+            border-radius: 10px;
+            border: 1px solid #eee; /* Evita que los bordes colapsen en scroll */
+        }
+
+        table {
+            width: 100%;
+            min-width: 100%;
+            border-collapse: separate; /* Cambiado a separate para soportar sticky headers sin bugs visuales */
+            border-spacing: 0;
+            font-size: 12px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #f8f8f8 !important; /* Forzado de fondo sólido */
+            color: var(--primary-color);
+            position: sticky;
+            top: 0;
+            font-weight: bold;
+            z-index: 10; /* Z-index elevado para que los datos pasen siempre detrás */
+            box-shadow: inset 0 -1px 0 #eee; /* Simula el borde inferior que se pierde con sticky */
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: center;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+       /* =========================
+   RESPONSIVE OPTIMIZADO
+========================== */
+
+@media(max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 900px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    /* Forzamos a que la barra lateral pase al final */
+    .sidebar {
+        border-right: none;
+        border-top: 1px solid #ddd;
+        order: 2; /* Pasa a segundo lugar */
+    }
+
+    /* Forzamos a que el contenido principal suba al inicio */
+    .main-content {
+        order: 1; /* Pasa a primer lugar */
+    }
+
+    .topbar-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .header-wrapper {
+        align-items: center;
+    }
+
+    .subsecretaria-main,
+    .direccion-main,
+    .platform-main {
+        width: 100%;
+        text-align: center;
+    }
+
+    .municipio-box {
+        justify-content: center;
+    }
+
+    .kpi-container {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .main-content { padding: 14px; }
+    .topbar { padding: 20px; }
+    .subsecretaria-main { font-size: 17px; } /* Ajuste ligero para pantallas muy chicas */
+    .platform-main { font-size: 16px; }
+    .kpi-container { grid-template-columns: 1fr; }
+    .chart-container { height: 320px; }
+    .card { padding: 16px; }
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="sidebar">
+        <div class="logo-container">
+            <img src="logo_sict.png" alt="Logo SICT">
+        </div>
+
+        <div class="section-title">1. Datos del Municipio</div>
+        <div class="form-group">
+            <label>Estado</label>
+            <input type="text" id="estado" value="Puebla">
+        </div>
+        <div class="form-group">
+            <label>Municipio</label>
+            <input type="text" id="municipio" value="Puebla Centro">
+        </div>
+        <div class="form-group">
+            <label>Inversión Inicial ($)</label>
+            <input type="text" inputmode="decimal" id="inversion" value="600000000">
+        </div>
+        <div class="form-group">
+            <label>Días Operación / Año</label>
+            <input type="number" id="dias_operacion" value="360">
+        </div>
+
+        <div class="section-title">2. Matriz de Ingresos (Ton / Precios)</div>
+        <div class="form-group">
+            <label>Ingreso por Recepción</label>
+            <div class="row-inputs">
+                <input type="text" inputmode="decimal" id="ton_recepcion" value="754.4" placeholder="Ton">
+                <input type="text" inputmode="decimal" id="p_recepcion" value="200" placeholder="$">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Combustible Derivado</label>
+            <div class="row-inputs">
+                <input type="text" inputmode="decimal" id="ton_combustible" value="225" placeholder="Ton">
+                <input type="text" inputmode="decimal" id="p_combustible" value="240.32" placeholder="$">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Plástico Flexible</label>
+            <div class="row-inputs">
+                <input type="text" inputmode="decimal" id="ton_p_flexible" value="6" placeholder="Ton">
+                <input type="text" inputmode="decimal" id="p_p_flexible" value="1210.23" placeholder="$">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Plástico Difícil</label>
+            <div class="row-inputs">
+                <input type="text" inputmode="decimal" id="ton_p_dificil" value="6" placeholder="Ton">
+                <input type="text" inputmode="decimal" id="p_p_dificil" value="1920.8" placeholder="$">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Inorgánico no Valorizable</label>
+            <div class="row-inputs">
+                <input type="text" inputmode="decimal" id="ton_inorganico" value="215.7" placeholder="Ton">
+                <input type="text" inputmode="decimal" id="p_inorganico" value="358.57" placeholder="$">
+            </div>
+        </div>
+
+        <div class="section-title">3. Matriz de Egresos</div>
+        <div class="form-group">
+            <label>Orgánicos (Ton / Precio)</label>
+            <div class="row-inputs">
+                <input type="text" inputmode="decimal" id="ton_organicos" value="301.7" placeholder="Ton">
+                <input type="text" inputmode="decimal" id="p_organicos" value="240.14" placeholder="$">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Mano de Obra Anual ($)</label>
+            <input type="text" inputmode="decimal" id="g_mano_obra" value="28015836">
+        </div>
+        <div class="form-group">
+            <label>Energía Eléctrica Anual ($)</label>
+            <input type="text" inputmode="decimal" id="g_energia" value="6791496">
+        </div>
+        <div class="form-group">
+            <label>Urbanización Año 0 ($)</label>
+            <input type="text" inputmode="decimal" id="g_urbanizacion" value="50000000">
+        </div>
+
+        <div class="section-title">4. Variables Exógenas</div>
+        <div class="form-group">
+            <label>Inflación Anual (%)</label>
+            <input type="number" id="v_inflacion" value="4.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label>Tasa de Descuento (%)</label>
+            <input type="number" id="v_descuento" value="10.0" step="0.1">
+        </div>
+        <div class="form-group">
+            <label>Retorno a Municipios (%)</label>
+            <input type="number" id="p_compensacion" value="0.5" step="0.1">
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div class="header-wrapper">
+                <div class="subsecretaria-main">
+                    Secretaría de Infraestructura, Comunicaciones y Transportes
+                </div>
+                <div class="direccion-main">
+                    Construcciones Sustentables
+                </div>
+                <div class="platform-main">
+                    Residuos Sólidos Urbanos (RSU)
+                </div>
+                <div class="municipio-box">
+                    <span>Estado: <b id="estado_header">Puebla</b></span>
+                    <span>Municipio: <b id="municipio_header">Puebla Centro</b></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-container">
+            <div class="kpi-card green">
+                <div class="kpi-title">Ingresos Año 1</div>
+                <div class="kpi-value" id="kpi_ingresos">$0</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-title">Gastos Año 1 (C/Comp)</div>
+                <div class="kpi-value" id="kpi_gastos">$0</div>
+            </div>
+            <div class="kpi-card blue">
+                <div class="kpi-title">Valor Presente Neto (VPN)</div>
+                <div class="kpi-value" id="kpi_vpn">$0</div>
+            </div>
+            <div class="kpi-card gold">
+                <div class="kpi-title">Tasa Interna de Retorno (TIR)</div>
+                <div class="kpi-value" id="kpi_tir">0.00%</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: #757575;">
+                <div class="kpi-title">Retorno de Inversión</div>
+                <div class="kpi-value" id="kpi_retorno">0.00 Años</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>Trayectoria de Retorno de Inversión</h2>
+                <div class="chart-container">
+                    <canvas id="retornoChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Tabla Acumulada</h2>
+                <div class="table-responsive">
+                    <table id="tabla_flujos">
+                        <thead>
+                            <tr>
+                                <th>Año</th>
+                                <th>Ingresos Acum.</th>
+                                <th>Gastos Acum.</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let chartInstance = null;
+
+function cleanNumericValue(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    // Eliminamos comas antes de parsear para no romper cálculos financieros
+    return parseFloat(el.value.replace(/,/g, '')) || 0;
+}
+
+function formatCurrency(value){
+    return new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        maximumFractionDigits: 0
+    }).format(value);
+}
+
+function calcular(){
+    try {
+        // 1. Lectura de Datos Generales
+        const estado = document.getElementById('estado').value;
+        const municipio = document.getElementById('municipio').value;
+        document.getElementById('estado_header').innerText = estado;
+        document.getElementById('municipio_header').innerText = municipio;
+
+        const inversion = cleanNumericValue('inversion');
+        const dias = cleanNumericValue('dias_operacion') || 360;
+
+        // 2. Cálculo de Ingresos Base Año 1
+        const ingRecepcion = cleanNumericValue('ton_recepcion') * cleanNumericValue('p_recepcion') * dias;
+        const ingCombustible = cleanNumericValue('ton_combustible') * cleanNumericValue('p_combustible') * dias;
+        const ingFlexible = cleanNumericValue('ton_p_flexible') * cleanNumericValue('p_p_flexible') * dias;
+        const ingDificil = cleanNumericValue('ton_p_dificil') * cleanNumericValue('p_p_dificil') * dias;
+        const ingInorganico = cleanNumericValue('ton_inorganico') * cleanNumericValue('p_inorganico') * dias;
+        
+        const ingresosBaseAño1 = ingRecepcion + ingCombustible + ingFlexible + ingDificil + ingInorganico;
+
+        // 3. Cálculo de Egresos Base Año 1
+        const egrOrganicos = cleanNumericValue('ton_organicos') * cleanNumericValue('p_organicos') * dias;
+        const manoObra = cleanNumericValue('g_mano_obra');
+        const energia = cleanNumericValue('g_energia');
+        const egresosOperativosAño1 = egrOrganicos + manoObra + energia;
+
+        // Variables Macroeconómicas
+        const inflacion = cleanNumericValue('v_inflacion') / 100;
+        const tasaDescuento = cleanNumericValue('v_descuento') / 100;
+        const pctCompensacion = cleanNumericValue('p_compensacion') / 100;
+
+        // Compensación a Municipios
+        const compensacionAño1 = ingresosBaseAño1 * pctCompensacion;
+        const gastosTotalesAño1 = egresosOperativosAño1 + compensacionAño1;
+
+        // Despliegue de KPIs de Operación Base
+        document.getElementById('kpi_ingresos').innerText = formatCurrency(ingresosBaseAño1);
+        document.getElementById('kpi_gastos').innerText = formatCurrency(gastosTotalesAño1);
+
+        // 4. Proyección de Flujos Netos y Estructuras de Datos
+        const urbanizacion = cleanNumericValue('g_urbanizacion');
+
+        let flujosEfectivos = [-(inversion + urbanizacion)]; 
+        
+        let labels = [];
+        let ingresosAcumData = [];
+        let gastosAcumData = [];
+        
+        let ingresosAcumulados = 0;
+        let gastosAcumulados = inversion + urbanizacion;
+        
+        const tbody = document.querySelector('#tabla_flujos tbody');
+        tbody.innerHTML = '';
+
+        let añoRecuperacion = -1;
+
+        for(let i = 0; i <= 20; i++){
+            labels.push('Año ' + i);
+
+            if(i === 0){
+                ingresosAcumData.push(0);
+                gastosAcumData.push(inversion + urbanizacion);
+            } else {
+                const factorInflacion = Math.pow(1 + inflacion, i - 1);
+                
+                const ingresosInflados = ingresosBaseAño1 * factorInflacion;
+                const gastosInflados = (egresosOperativosAño1 * factorInflacion) + (ingresosInflados * pctCompensacion);
+                
+                const flujoNetoAño = ingresosInflados - gastosInflados;
+                flujosEfectivos.push(flujoNetoAño);
+
+                ingresosAcumulados += ingresosInflados;
+                gastosAcumulados += gastosInflados;
+
+                ingresosAcumData.push(ingresosAcumulados);
+                gastosAcumData.push(gastosAcumulados);
+
+                if(añoRecuperacion === -1 && ingresosAcumulados >= gastosAcumulados){
+                    const ingresosAnterior = ingresosAcumData[i-1];
+                    const gastosAnterior = gastosAcumData[i-1];
+                    const beneficioAnterior = ingresosAnterior - gastosAnterior;
+                    const beneficioActual = ingresosAcumulados - gastosAcumulados;
+                    añoRecuperacion = (i - 1) + (Math.abs(beneficioAnterior) / (Math.abs(beneficioAnterior) + beneficioActual));
+                }
+            }
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${i}</td>
+                <td>${formatCurrency(ingresosAcumData[i])}</td>
+                <td>${formatCurrency(gastosAcumData[i])}</td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        // 5. EVALUACIÓN DE MATRIZ FINANCIERA: CÁLCULO DEL VPN
+        let vpn = -(inversion + urbanizacion);
+        for(let t = 1; t <= 20; t++){
+            vpn += flujosEfectivos[t] / Math.pow(1 + tasaDescuento, t);
+        }
+        document.getElementById('kpi_vpn').innerText = formatCurrency(vpn);
+        
+        const vpnCard = document.getElementById('kpi_vpn').parentElement;
+        if(vpn >= 0) {
+            vpnCard.style.borderLeftColor = 'var(--accent-green)';
+        } else {
+            vpnCard.style.borderLeftColor = 'var(--accent-red)';
+        }
+
+        // 6. CÁLCULO ITERATIVO DE LA TASA INTERNA DE RETORNO
+        let tir = calcularTIR(flujosEfectivos);
+        if (tir !== null && !isNaN(tir)) {
+            document.getElementById('kpi_tir').innerText = (tir * 100).toFixed(2) + '%';
+            const tirCard = document.getElementById('kpi_tir').parentElement;
+            tirCard.style.borderLeftColor = (tir >= tasaDescuento) ? 'var(--accent-green)' : 'var(--accent-red)';
+        } else {
+            document.getElementById('kpi_tir').innerText = "N/A";
+        }
+
+        document.getElementById('kpi_retorno').innerText = añoRecuperacion !== -1 ? añoRecuperacion.toFixed(2) + ' Años' : 'No recuperable';
+
+        const ctx = document.getElementById('retornoChart').getContext('2d');
+
+        if(chartInstance){
+            chartInstance.destroy();
+        }
+
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Ingresos Acumulados',
+                        data: ingresosAcumData,
+                        borderColor: '#2E7D32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.05)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.2,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: 'Gastos Acumulados (Inversión + Egresos)',
+                        data: gastosAcumData,
+                        borderColor: '#C62828',
+                        borderDash: [6, 6],
+                        borderWidth: 3,
+                        tension: 0.2,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            boxWidth: 14,
+                            usePointStyle: true,
+                            font: {
+                                size: 12,
+                                weight: '600'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#222',
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + formatCurrency(context.raw);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            maxRotation: 0,
+                            autoSkip: true,
+                            font: { size: 11 }
+                        }
+                    },
+                    y: {
+                        grid: { color: 'rgba(0,0,0,0.06)' },
+                        ticks: {
+                            callback: function(value) {
+                                return formatCurrency(value);
+                            },
+                            font: { size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Error en la ejecución de la función de cálculo financiero: ", error);
+    }
+}
+
+function calcularTIR(flujos, estimacion = 0.1) {
+    const maxIteraciones = 1000;
+    const precision = 1e-7;
+    let r = estimacion;
+
+    for (let i = 0; i < maxIteraciones; i++) {
+        let vpn = 0;
+        let derivadaVpn = 0;
+
+        for (let t = 0; t < flujos.length; t++) {
+            vpn += flujos[t] / Math.pow(1 + r, t);
+            if (t > 0) {
+                derivadaVpn -= t * flujos[t] / Math.pow(1 + r, t + 1);
+            }
+        }
+
+        if (Math.abs(derivadaVpn) < precision) break;
+        let nuevoR = r - (vpn / derivadaVpn);
+
+        if (Math.abs(nuevoR - r) < precision) {
+            return nuevoR;
+        }
+        r = nuevoR;
+    }
+    return (r > -1 && r < 5) ? r : null;
+}
+
+// Escucha de cambios automática
+document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', calcular);
+    input.addEventListener('change', calcular);
+});
+
+// Formateador visual sin romper tipos numéricos nativos
+function formatearInputMiles(input) {
+    input.addEventListener('input', function(e) {
+        let valor = this.value.replace(/,/g, '');
+        if (!isNaN(valor) && valor !== '') {
+            let partes = valor.split('.');
+            partes[0] = parseInt(partes[0], 10).toLocaleString('en-US');
+            this.value = partes.join('.');
+        }
+    });
+}
+
+// Aplicar formato exclusivo a campos de texto que actúan como decimales dinámicos
+document.querySelectorAll('input[inputmode="decimal"]').forEach(input => {
+    if(input.value !== '') {
+        let valor = input.value.replace(/,/g, '');
+        if(!isNaN(valor)) {
+            input.value = parseFloat(valor).toLocaleString('en-US');
+        }
+    }
+    formatearInputMiles(input);
+});
+
+window.onload = calcular;
+</script>
+
+</body>
+</html>
